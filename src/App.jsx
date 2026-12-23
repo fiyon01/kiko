@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Sky, ContactShadows, useAnimations, useGLTF } from "@react-three/drei";
-import { SkeletonUtils } from "three-stdlib";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { Compass, Gem, Map, Footprints, CircleHelp, RotateCcw, Target } from "lucide-react";
 
@@ -87,6 +87,8 @@ function Character({ position = [0, 0, 0], player = false, gender = "man", onMov
   const direction = useRef(new THREE.Vector3());
   const cameraTarget = useRef(new THREE.Vector3());
   const wasMoving = useRef(false);
+  const wasRunning = useRef(false);
+  const [moving, setMoving] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [running, setRunning] = useState(false);
 
@@ -115,12 +117,12 @@ function Character({ position = [0, 0, 0], player = false, gender = "man", onMov
     const walk = findAction(["Walk"]);
     const run = findAction(["Run"]);
     const play = findAction(["Kneeling", "Squat", "Sitting On Ground", "Crouch"]);
-    const selected = player && playing ? play : player && running ? run : player && wasMoving.current ? walk : idle;
+    const selected = player && playing ? play : player && running ? run : player && moving ? walk : idle;
     const next = selected || idle || walk || run;
     if (!next) return;
     next.reset().fadeIn(.22).play();
     return () => next.fadeOut(.2);
-  }, [actions, player, playing, running, model]);
+  }, [actions, player, playing, moving, running, model]);
 
   useEffect(() => {
     if (!player) return;
@@ -147,7 +149,10 @@ function Character({ position = [0, 0, 0], player = false, gender = "man", onMov
     );
     const moving = direction.current.lengthSq() > 0 && !playing;
     const isRunning = moving && Boolean(k.ShiftLeft || k.ShiftRight);
-    setRunning((value) => value === isRunning ? value : isRunning);
+    if (isRunning !== wasRunning.current) {
+      wasRunning.current = isRunning;
+      setRunning(isRunning);
+    }
 
     if (moving) {
       direction.current.normalize();
@@ -158,6 +163,7 @@ function Character({ position = [0, 0, 0], player = false, gender = "man", onMov
     }
     if (moving !== wasMoving.current) {
       wasMoving.current = moving;
+      setMoving(moving);
       onMove?.(moving);
     }
     cameraTarget.current.set(root.current.position.x, 3.1, root.current.position.z + 7.8);
