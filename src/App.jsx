@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Sky, ContactShadows, useAnimations, useGLTF } from "@react-three/drei";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
@@ -75,111 +75,6 @@ function Bush({ position, scale = 1 }) {
     <mesh position={[.35, .28, .08]} castShadow><sphereGeometry args={[.38, 8, 7]} /><meshStandardMaterial color="#71804a" roughness={1} /></mesh>
   </group>;
 }
-
-const CHARACTER_MODELS = {
-  man: "https://models.vinish.dev/animations/mannequin-man.glb",
-  woman: "https://models.vinish.dev/animations/mannequin-woman.glb",
-};
-
-function Character({ position = [0, 0, 0], player = false, gender = "man", onMove }) {
-  const root = useRef();
-  const keys = useRef({});
-  const direction = useRef(new THREE.Vector3());
-  const cameraTarget = useRef(new THREE.Vector3());
-  const wasMoving = useRef(false);
-  const wasRunning = useRef(false);
-  const [moving, setMoving] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [running, setRunning] = useState(false);
-
-  const { scene, animations } = useGLTF(CHARACTER_MODELS[gender] || CHARACTER_MODELS.man);
-  const model = useMemo(() => SkeletonUtils.clone(scene), [scene]);
-  const { actions } = useAnimations(animations, model);
-
-  useEffect(() => {
-    model.traverse((object) => {
-      if (object.isMesh || object.isSkinnedMesh) {
-        object.castShadow = true;
-        object.receiveShadow = true;
-      }
-    });
-  }, [model]);
-
-  useEffect(() => {
-    const findAction = (candidates) => {
-      const key = Object.keys(actions).find((name) =>
-        candidates.some((candidate) => name.toLowerCase() === candidate.toLowerCase())
-      );
-      return key ? actions[key] : null;
-    };
-
-    const idle = findAction(["Idle"]);
-    const walk = findAction(["Walk"]);
-    const run = findAction(["Run"]);
-    const play = findAction(["Kneeling", "Squat", "Sitting On Ground", "Crouch"]);
-    const selected = player && playing ? play : player && running ? run : player && moving ? walk : idle;
-    const next = selected || idle || walk || run;
-    if (!next) return;
-    next.reset().fadeIn(.22).play();
-    return () => next.fadeOut(.2);
-  }, [actions, player, playing, moving, running, model]);
-
-  useEffect(() => {
-    if (!player) return;
-    const down = (event) => {
-      keys.current[event.code] = true;
-      if (event.code === "KeyE" && !event.repeat) setPlaying((value) => !value);
-    };
-    const up = (event) => { keys.current[event.code] = false; };
-    window.addEventListener("keydown", down);
-    window.addEventListener("keyup", up);
-    return () => {
-      window.removeEventListener("keydown", down);
-      window.removeEventListener("keyup", up);
-    };
-  }, [player]);
-
-  useFrame((state, delta) => {
-    if (!root.current || !player) return;
-    const k = keys.current;
-    direction.current.set(
-      Number(k.KeyD || k.ArrowRight) - Number(k.KeyA || k.ArrowLeft),
-      0,
-      Number(k.KeyS || k.ArrowDown) - Number(k.KeyW || k.ArrowUp)
-    );
-    const moving = direction.current.lengthSq() > 0 && !playing;
-    const isRunning = moving && Boolean(k.ShiftLeft || k.ShiftRight);
-    if (isRunning !== wasRunning.current) {
-      wasRunning.current = isRunning;
-      setRunning(isRunning);
-    }
-
-    if (moving) {
-      direction.current.normalize();
-      root.current.position.addScaledVector(direction.current, Math.min(delta, .04) * (isRunning ? 7 : 4.2));
-      root.current.position.x = THREE.MathUtils.clamp(root.current.position.x, -17, 17);
-      root.current.position.z = THREE.MathUtils.clamp(root.current.position.z, -17, 17);
-      root.current.rotation.y = Math.atan2(direction.current.x, direction.current.z);
-    }
-    if (moving !== wasMoving.current) {
-      wasMoving.current = moving;
-      setMoving(moving);
-      onMove?.(moving);
-    }
-    cameraTarget.current.set(root.current.position.x, 3.1, root.current.position.z + 7.8);
-    state.camera.position.lerp(cameraTarget.current, 1 - Math.exp(-3.1 * delta));
-    state.camera.lookAt(root.current.position.x, 1.05, root.current.position.z - 1.4);
-  });
-
-  return (
-    <group ref={root} position={position}>
-      <primitive object={model} />
-    </group>
-  );
-}
-
-useGLTF.preload(CHARACTER_MODELS.man);
-useGLTF.preload(CHARACTER_MODELS.woman);
 
 function Marble({ onShot, onGoal, resetKey }) {
   const marble = useRef();
@@ -336,10 +231,10 @@ function VillageScene({ onMove, onShot, onGoal, resetKey }) {
       <ClayPot position={[10.8, 0, 7.2]} scale={.8} color="#8f4e36" />
       <ClayPot position={[7.4, 0, 9.4]} scale={.7} color="#b8794f" />
       <House position={[-15, 0, -13]} color="#a96d49" scale={.72} />
-      <Character position={[5.5, 0, -2]} gender="woman" />
-      <Character position={[-5.5, 0, 5]} gender="man" />
+      <KikoCharacter position={[5.5, 0, -2]} gender="woman" age="adult" style="braids" outfit="festival" />
+      <KikoCharacter position={[-5.5, 0, 5]} gender="man" age="teen" style="locs" outfit="everyday" />
       <MarbleGround onShot={onShot} onGoal={onGoal} resetKey={resetKey} />
-      <Character position={[0, 0, 4]} player gender="man" onMove={onMove} />
+      <KikoCharacter position={[0, 0, 4]} player gender="man" age="adult" style="short" outfit="everyday" onMove={onMove} />
       <ContactShadows position={[0, -.02, 0]} opacity={.28} scale={34} blur={2.5} far={12} />
       <Environment preset="sunset" />
     </>
