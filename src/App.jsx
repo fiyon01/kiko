@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Sky, ContactShadows, useAnimations, useGLTF } from "@react-three/drei";
-import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import { Environment, Sky, ContactShadows } from "@react-three/drei";
+import KikoCharacter from "./components/KikoCharacter.jsx";
 import * as THREE from "three";
 import { Compass, Gem, Map, Footprints, CircleHelp, RotateCcw, Target } from "lucide-react";
 
