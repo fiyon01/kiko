@@ -75,7 +75,7 @@ function Bush({ position, scale = 1 }) {
   </group>;
 }
 
-function Character({ position = [0, 0, 0], shirt = "#d3a04e", shorts = "#344d3b", player = false, onMove }) {
+function Character({ position = [0, 0, 0], shirt = "#d3a04e", shorts = "#344d3b", skin = "#75472f", hair = "#211b16", player = false, onMove }) {
   const root = useRef();
   const leftLeg = useRef();
   const rightLeg = useRef();
@@ -138,25 +138,35 @@ function Character({ position = [0, 0, 0], shirt = "#d3a04e", shorts = "#344d3b"
       <group ref={body} position={[0, 1.18, 0]}>
         <mesh castShadow><capsuleGeometry args={[.34, .66, 5, 10]} /><meshStandardMaterial color={shirt} roughness={.88} /></mesh>
         <mesh position={[0, -.54, 0]} castShadow><boxGeometry args={[.52, .32, .34]} /><meshStandardMaterial color={shorts} roughness={.9} /></mesh>
-        <mesh position={[0, .7, 0]} castShadow><sphereGeometry args={[.3, 16, 12]} /><meshStandardMaterial color="#75472f" roughness={.9} /></mesh>
-        <mesh position={[0, .91, -.025]} castShadow><sphereGeometry args={[.31, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#20251d" roughness={1} /></mesh>
-        <mesh position={[-.105, .72, .265]}><sphereGeometry args={[.025, 8, 8]} /><meshStandardMaterial color="#1c1712" /></mesh>
-        <mesh position={[.105, .72, .265]}><sphereGeometry args={[.025, 8, 8]} /><meshStandardMaterial color="#1c1712" /></mesh>
+        <mesh position={[0, .7, 0]} castShadow><sphereGeometry args={[.3, 16, 12]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
+        <mesh position={[0, .91, -.025]} castShadow><sphereGeometry args={[.31, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color={hair} roughness={1} /></mesh>
+        <mesh position={[0, .67, .285]} rotation={[.15, 0, 0]}><coneGeometry args={[.055, .14, 8]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
+        <mesh position={[-.305, .69, 0]}><sphereGeometry args={[.075, 10, 8]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
+        <mesh position={[.305, .69, 0]}><sphereGeometry args={[.075, 10, 8]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
+        <mesh position={[-.105, .72, .265]}><sphereGeometry args={[.027, 10, 8]} /><meshStandardMaterial color="#17130f" /></mesh>
+        <mesh position={[.105, .72, .265]}><sphereGeometry args={[.027, 10, 8]} /><meshStandardMaterial color="#17130f" /></mesh>
+        <mesh position={[-.105, .728, .287]}><sphereGeometry args={[.008, 8, 6]} /><meshStandardMaterial color="#f3e8d2" /></mesh>
+        <mesh position={[.105, .728, .287]}><sphereGeometry args={[.008, 8, 6]} /><meshStandardMaterial color="#f3e8d2" /></mesh>
+        <mesh position={[0, .56, .27]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[.07, .012, 6, 12, Math.PI]} /><meshStandardMaterial color="#3b211a" /></mesh>
+        <mesh position={[0, .48, 0]}><cylinderGeometry args={[.13, .15, .16, 12]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
+        <mesh position={[0, .28, .335]}><boxGeometry args={[.24, .055, .018]} /><meshStandardMaterial color={THREE.Color.NAMES?.white || "#eee1c9"} roughness={1} /></mesh>
+        <mesh position={[0, -.48, .185]}><boxGeometry args={[.5, .045, .025]} /><meshStandardMaterial color="#b88a50" roughness={.8} /></mesh>
+        <mesh position={[0, -.58, .18]}><boxGeometry args={[.18, .13, .025]} /><meshStandardMaterial color="#d7b36d" metalness={.25} roughness={.4} /></mesh>
         <group ref={leftArm} position={[-.39, .3, 0]}>
           <mesh position={[0, -.27, 0]} rotation={[0, 0, -.12]} castShadow><capsuleGeometry args={[.105, .48, 4, 8]} /><meshStandardMaterial color={shirt} /></mesh>
-          <mesh position={[0, -.55, .02]}><sphereGeometry args={[.11, 10, 8]} /><meshStandardMaterial color="#75472f" /></mesh>
+          <mesh position={[0, -.55, .02]}><sphereGeometry args={[.11, 10, 8]} /><meshStandardMaterial color={skin} /></mesh>
         </group>
         <group ref={rightArm} position={[.39, .3, 0]}>
           <mesh position={[0, -.27, 0]} rotation={[0, 0, .12]} castShadow><capsuleGeometry args={[.105, .48, 4, 8]} /><meshStandardMaterial color={shirt} /></mesh>
-          <mesh position={[0, -.55, .02]}><sphereGeometry args={[.11, 10, 8]} /><meshStandardMaterial color="#75472f" /></mesh>
+          <mesh position={[0, -.55, .02]}><sphereGeometry args={[.11, 10, 8]} /><meshStandardMaterial color={skin} /></mesh>
         </group>
       </group>
       <group ref={leftLeg} position={[-.16, .65, 0]}>
-        <mesh position={[0, -.27, 0]} castShadow><capsuleGeometry args={[.12, .48, 4, 8]} /><meshStandardMaterial color="#75472f" /></mesh>
+        <mesh position={[0, -.27, 0]} castShadow><capsuleGeometry args={[.12, .48, 4, 8]} /><meshStandardMaterial color={skin} /></mesh>
         <mesh position={[0, -.55, .12]} castShadow><boxGeometry args={[.25, .13, .4]} /><meshStandardMaterial color="#40372a" roughness={1} /></mesh>
       </group>
       <group ref={rightLeg} position={[.16, .65, 0]}>
-        <mesh position={[0, -.27, 0]} castShadow><capsuleGeometry args={[.12, .48, 4, 8]} /><meshStandardMaterial color="#75472f" /></mesh>
+        <mesh position={[0, -.27, 0]} castShadow><capsuleGeometry args={[.12, .48, 4, 8]} /><meshStandardMaterial color={skin} /></mesh>
         <mesh position={[0, -.55, .12]} castShadow><boxGeometry args={[.25, .13, .4]} /><meshStandardMaterial color="#40372a" roughness={1} /></mesh>
       </group>
     </group>
@@ -262,6 +272,29 @@ function MarbleGround({ onShot, onGoal, resetKey }) {
   );
 }
 
+function Fence({ position, length = 4, rotation = 0 }) {
+  const posts = Math.max(2, Math.floor(length / 1.25) + 1);
+  return <group position={position} rotation={[0, rotation, 0]}>
+    {Array.from({ length: posts }, (_, i) => <mesh key={i} position={[-length / 2 + (length / (posts - 1)) * i, .48, 0]} castShadow>
+      <cylinderGeometry args={[.07, .09, .96, 6]} />
+      <meshStandardMaterial color="#60452e" roughness={1} />
+    </mesh>)}
+    {[.27, .67].map((y) => <mesh key={y} position={[0, y, 0]}>
+      <boxGeometry args={[length, .09, .09]} />
+      <meshStandardMaterial color="#80603d" roughness={1} />
+    </mesh>)}
+  </group>;
+}
+
+function ClayPot({ position, scale = 1, color = "#a95e3d" }) {
+  return <group position={position} scale={scale}>
+    <mesh position={[0, .32, 0]} castShadow>
+      <latheGeometry args={[[[0,0,0],[.18,0,0],[.29,.12,0],[.34,.3,0],[.28,.5,0],[.16,.57,0],[.14,.62,0],[.2,.64,0],[.21,.68,0],[.12,.68,0]].map(([x,y,z]) => new THREE.Vector2(x,y)), 20]} />
+      <meshStandardMaterial color={color} roughness={.92} />
+    </mesh>
+  </group>;
+}
+
 function VillageScene({ onMove, onShot, onGoal, resetKey }) {
   return (
     <>
@@ -288,9 +321,15 @@ function VillageScene({ onMove, onShot, onGoal, resetKey }) {
       <Bush position={[-5, 0, -2]} />
       <Bush position={[5, 0, 3]} scale={1.2} />
       <Bush position={[-12, 0, 12]} />
+      <Fence position={[-8, 0, -5.2]} length={4.8} rotation={Math.PI / 2} />
+      <Fence position={[-10.5, 0, -8]} length={5.2} />
+      <Fence position={[8.2, 0, 11]} length={5.2} />
+      <ClayPot position={[-6.2, 0, -6.2]} scale={1.05} />
+      <ClayPot position={[10.8, 0, 7.2]} scale={.8} color="#8f4e36" />
+      <ClayPot position={[7.4, 0, 9.4]} scale={.7} color="#b8794f" />
       <House position={[-15, 0, -13]} color="#a96d49" scale={.72} />
-      <Character position={[5.5, 0, -2]} shirt="#547b65" shorts="#403b31" />
-      <Character position={[-5.5, 0, 5]} shirt="#a45e43" shorts="#354c3c" />
+      <Character position={[5.5, 0, -2]} shirt="#547b65" shorts="#403b31" skin="#8b5839" hair="#171512" />
+      <Character position={[-5.5, 0, 5]} shirt="#a45e43" shorts="#354c3c" skin="#603a29" hair="#241a15" />
       <MarbleGround onShot={onShot} onGoal={onGoal} resetKey={resetKey} />
       <Character position={[0, 0, 4]} player onMove={onMove} />
       <ContactShadows position={[0, -.02, 0]} opacity={.28} scale={34} blur={2.5} far={12} />
