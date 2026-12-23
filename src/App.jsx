@@ -206,7 +206,7 @@ function Marble({ onShot, onGoal, resetKey }) {
       const nx = dx / distance;
       const nz = dz / distance;
       p.x = nx * 3.2;
-      p.z = -5 + nz * 3.2;
+      p.z = nz * 3.2;
       const dot = velocity.current.x * nx + velocity.current.z * nz;
       velocity.current.x -= 1.55 * dot * nx;
       velocity.current.z -= 1.55 * dot * nz;
