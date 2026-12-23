@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Sky, ContactShadows } from "@react-three/drei";
+import { Environment, Sky, ContactShadows, useAnimations, useGLTF } from "@react-three/drei";
+import { SkeletonUtils } from "three-stdlib";
 import * as THREE from "three";
 import { Compass, Gem, Map, Footprints, CircleHelp, RotateCcw, Target } from "lucide-react";
 
@@ -75,21 +76,58 @@ function Bush({ position, scale = 1 }) {
   </group>;
 }
 
-function Character({ position = [0, 0, 0], shirt = "#d3a04e", shorts = "#344d3b", skin = "#75472f", hair = "#211b16", player = false, onMove }) {
+const CHARACTER_MODELS = {
+  man: "https://models.vinish.dev/animations/mannequin-man.glb",
+  woman: "https://models.vinish.dev/animations/mannequin-woman.glb",
+};
+
+function Character({ position = [0, 0, 0], player = false, gender = "man", onMove }) {
   const root = useRef();
-  const leftLeg = useRef();
-  const rightLeg = useRef();
-  const leftArm = useRef();
-  const rightArm = useRef();
-  const body = useRef();
   const keys = useRef({});
   const direction = useRef(new THREE.Vector3());
   const cameraTarget = useRef(new THREE.Vector3());
   const wasMoving = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  const [running, setRunning] = useState(false);
+
+  const { scene, animations } = useGLTF(CHARACTER_MODELS[gender] || CHARACTER_MODELS.man);
+  const model = useMemo(() => SkeletonUtils.clone(scene), [scene]);
+  const { actions } = useAnimations(animations, model);
+
+  useEffect(() => {
+    model.traverse((object) => {
+      if (object.isMesh || object.isSkinnedMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+  }, [model]);
+
+  useEffect(() => {
+    const findAction = (candidates) => {
+      const key = Object.keys(actions).find((name) =>
+        candidates.some((candidate) => name.toLowerCase() === candidate.toLowerCase())
+      );
+      return key ? actions[key] : null;
+    };
+
+    const idle = findAction(["Idle"]);
+    const walk = findAction(["Walk"]);
+    const run = findAction(["Run"]);
+    const play = findAction(["Kneeling", "Squat", "Sitting On Ground", "Crouch"]);
+    const selected = player && playing ? play : player && running ? run : player && wasMoving.current ? walk : idle;
+    const next = selected || idle || walk || run;
+    if (!next) return;
+    next.reset().fadeIn(.22).play();
+    return () => next.fadeOut(.2);
+  }, [actions, player, playing, running, model]);
 
   useEffect(() => {
     if (!player) return;
-    const down = (event) => { keys.current[event.code] = true; };
+    const down = (event) => {
+      keys.current[event.code] = true;
+      if (event.code === "KeyE" && !event.repeat) setPlaying((value) => !value);
+    };
     const up = (event) => { keys.current[event.code] = false; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -100,78 +138,42 @@ function Character({ position = [0, 0, 0], shirt = "#d3a04e", shorts = "#344d3b"
   }, [player]);
 
   useFrame((state, delta) => {
-    if (!root.current) return;
-    let moving = false;
-    if (player) {
-      const k = keys.current;
-      direction.current.set(
-        Number(k.KeyD || k.ArrowRight) - Number(k.KeyA || k.ArrowLeft),
-        0,
-        Number(k.KeyS || k.ArrowDown) - Number(k.KeyW || k.ArrowUp)
-      );
-      moving = direction.current.lengthSq() > 0;
-      if (moving) {
-        direction.current.normalize();
-        root.current.position.addScaledVector(direction.current, Math.min(delta, .04) * 4.2);
-        root.current.position.x = THREE.MathUtils.clamp(root.current.position.x, -17, 17);
-        root.current.position.z = THREE.MathUtils.clamp(root.current.position.z, -17, 17);
-        root.current.rotation.y = Math.atan2(direction.current.x, direction.current.z);
-      }
-      if (moving !== wasMoving.current) {
-        wasMoving.current = moving;
-        onMove?.(moving);
-      }
-      cameraTarget.current.set(root.current.position.x, 3.1, root.current.position.z + 7.8);
-      state.camera.position.lerp(cameraTarget.current, 1 - Math.exp(-3.1 * delta));
-      state.camera.lookAt(root.current.position.x, 1.05, root.current.position.z - 1.4);
+    if (!root.current || !player) return;
+    const k = keys.current;
+    direction.current.set(
+      Number(k.KeyD || k.ArrowRight) - Number(k.KeyA || k.ArrowLeft),
+      0,
+      Number(k.KeyS || k.ArrowDown) - Number(k.KeyW || k.ArrowUp)
+    );
+    const moving = direction.current.lengthSq() > 0 && !playing;
+    const isRunning = moving && Boolean(k.ShiftLeft || k.ShiftRight);
+    setRunning((value) => value === isRunning ? value : isRunning);
+
+    if (moving) {
+      direction.current.normalize();
+      root.current.position.addScaledVector(direction.current, Math.min(delta, .04) * (isRunning ? 7 : 4.2));
+      root.current.position.x = THREE.MathUtils.clamp(root.current.position.x, -17, 17);
+      root.current.position.z = THREE.MathUtils.clamp(root.current.position.z, -17, 17);
+      root.current.rotation.y = Math.atan2(direction.current.x, direction.current.z);
     }
-    const walk = moving ? Math.sin(state.clock.elapsedTime * 10) * .62 : 0;
-    if (leftLeg.current) leftLeg.current.rotation.x = walk;
-    if (rightLeg.current) rightLeg.current.rotation.x = -walk;
-    if (leftArm.current) leftArm.current.rotation.x = -walk * .65 - .12;
-    if (rightArm.current) rightArm.current.rotation.x = walk * .65 - .12;
-    if (body.current) body.current.position.y = 1.18 + (moving ? Math.abs(Math.sin(state.clock.elapsedTime * 10)) * .045 : 0);
+    if (moving !== wasMoving.current) {
+      wasMoving.current = moving;
+      onMove?.(moving);
+    }
+    cameraTarget.current.set(root.current.position.x, 3.1, root.current.position.z + 7.8);
+    state.camera.position.lerp(cameraTarget.current, 1 - Math.exp(-3.1 * delta));
+    state.camera.lookAt(root.current.position.x, 1.05, root.current.position.z - 1.4);
   });
 
   return (
     <group ref={root} position={position}>
-      <group ref={body} position={[0, 1.18, 0]}>
-        <mesh castShadow><capsuleGeometry args={[.34, .66, 5, 10]} /><meshStandardMaterial color={shirt} roughness={.88} /></mesh>
-        <mesh position={[0, -.54, 0]} castShadow><boxGeometry args={[.52, .32, .34]} /><meshStandardMaterial color={shorts} roughness={.9} /></mesh>
-        <mesh position={[0, .7, 0]} castShadow><sphereGeometry args={[.3, 16, 12]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
-        <mesh position={[0, .91, -.025]} castShadow><sphereGeometry args={[.31, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color={hair} roughness={1} /></mesh>
-        <mesh position={[0, .67, .285]} rotation={[.15, 0, 0]}><coneGeometry args={[.055, .14, 8]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
-        <mesh position={[-.305, .69, 0]}><sphereGeometry args={[.075, 10, 8]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
-        <mesh position={[.305, .69, 0]}><sphereGeometry args={[.075, 10, 8]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
-        <mesh position={[-.105, .72, .265]}><sphereGeometry args={[.027, 10, 8]} /><meshStandardMaterial color="#17130f" /></mesh>
-        <mesh position={[.105, .72, .265]}><sphereGeometry args={[.027, 10, 8]} /><meshStandardMaterial color="#17130f" /></mesh>
-        <mesh position={[-.105, .728, .287]}><sphereGeometry args={[.008, 8, 6]} /><meshStandardMaterial color="#f3e8d2" /></mesh>
-        <mesh position={[.105, .728, .287]}><sphereGeometry args={[.008, 8, 6]} /><meshStandardMaterial color="#f3e8d2" /></mesh>
-        <mesh position={[0, .56, .27]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[.07, .012, 6, 12, Math.PI]} /><meshStandardMaterial color="#3b211a" /></mesh>
-        <mesh position={[0, .48, 0]}><cylinderGeometry args={[.13, .15, .16, 12]} /><meshStandardMaterial color={skin} roughness={.9} /></mesh>
-        <mesh position={[0, .28, .335]}><boxGeometry args={[.24, .055, .018]} /><meshStandardMaterial color={THREE.Color.NAMES?.white || "#eee1c9"} roughness={1} /></mesh>
-        <mesh position={[0, -.48, .185]}><boxGeometry args={[.5, .045, .025]} /><meshStandardMaterial color="#b88a50" roughness={.8} /></mesh>
-        <mesh position={[0, -.58, .18]}><boxGeometry args={[.18, .13, .025]} /><meshStandardMaterial color="#d7b36d" metalness={.25} roughness={.4} /></mesh>
-        <group ref={leftArm} position={[-.39, .3, 0]}>
-          <mesh position={[0, -.27, 0]} rotation={[0, 0, -.12]} castShadow><capsuleGeometry args={[.105, .48, 4, 8]} /><meshStandardMaterial color={shirt} /></mesh>
-          <mesh position={[0, -.55, .02]}><sphereGeometry args={[.11, 10, 8]} /><meshStandardMaterial color={skin} /></mesh>
-        </group>
-        <group ref={rightArm} position={[.39, .3, 0]}>
-          <mesh position={[0, -.27, 0]} rotation={[0, 0, .12]} castShadow><capsuleGeometry args={[.105, .48, 4, 8]} /><meshStandardMaterial color={shirt} /></mesh>
-          <mesh position={[0, -.55, .02]}><sphereGeometry args={[.11, 10, 8]} /><meshStandardMaterial color={skin} /></mesh>
-        </group>
-      </group>
-      <group ref={leftLeg} position={[-.16, .65, 0]}>
-        <mesh position={[0, -.27, 0]} castShadow><capsuleGeometry args={[.12, .48, 4, 8]} /><meshStandardMaterial color={skin} /></mesh>
-        <mesh position={[0, -.55, .12]} castShadow><boxGeometry args={[.25, .13, .4]} /><meshStandardMaterial color="#40372a" roughness={1} /></mesh>
-      </group>
-      <group ref={rightLeg} position={[.16, .65, 0]}>
-        <mesh position={[0, -.27, 0]} castShadow><capsuleGeometry args={[.12, .48, 4, 8]} /><meshStandardMaterial color={skin} /></mesh>
-        <mesh position={[0, -.55, .12]} castShadow><boxGeometry args={[.25, .13, .4]} /><meshStandardMaterial color="#40372a" roughness={1} /></mesh>
-      </group>
+      <primitive object={model} />
     </group>
   );
 }
+
+useGLTF.preload(CHARACTER_MODELS.man);
+useGLTF.preload(CHARACTER_MODELS.woman);
 
 function Marble({ onShot, onGoal, resetKey }) {
   const marble = useRef();
@@ -328,10 +330,10 @@ function VillageScene({ onMove, onShot, onGoal, resetKey }) {
       <ClayPot position={[10.8, 0, 7.2]} scale={.8} color="#8f4e36" />
       <ClayPot position={[7.4, 0, 9.4]} scale={.7} color="#b8794f" />
       <House position={[-15, 0, -13]} color="#a96d49" scale={.72} />
-      <Character position={[5.5, 0, -2]} shirt="#547b65" shorts="#403b31" skin="#8b5839" hair="#171512" />
-      <Character position={[-5.5, 0, 5]} shirt="#a45e43" shorts="#354c3c" skin="#603a29" hair="#241a15" />
+      <Character position={[5.5, 0, -2]} gender="woman" />
+      <Character position={[-5.5, 0, 5]} gender="man" />
       <MarbleGround onShot={onShot} onGoal={onGoal} resetKey={resetKey} />
-      <Character position={[0, 0, 4]} player onMove={onMove} />
+      <Character position={[0, 0, 4]} player gender="man" onMove={onMove} />
       <ContactShadows position={[0, -.02, 0]} opacity={.28} scale={34} blur={2.5} far={12} />
       <Environment preset="sunset" />
     </>
@@ -396,6 +398,8 @@ export default function App() {
           <div className="kiko-panel rounded-2xl p-3 text-right">
             <div className="mb-2 flex items-center justify-end gap-2 text-[9px] font-bold uppercase tracking-[.18em] text-[#cdb782]"><Map size={13} /> Controls</div>
             <div className="flex items-center gap-3 text-[10px] text-[#d8d0bf]"><span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 font-bold tracking-widest">W A S D</span><span>Move</span></div>
+            <div className="mt-2 flex items-center gap-3 text-[10px] text-[#d8d0bf]"><span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 font-bold">SHIFT</span><span>Run</span></div>
+            <div className="mt-2 flex items-center gap-3 text-[10px] text-[#d8d0bf]"><span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 font-bold">E</span><span>Play / kneel</span></div>
             <div className="mt-2 flex items-center gap-3 text-[10px] text-[#d8d0bf]"><span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 font-bold">DRAG</span><span>Shoot marble</span></div>
           </div>
         </div>
