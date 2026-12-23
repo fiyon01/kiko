@@ -4,9 +4,6 @@ import { Environment, Sky, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { Compass, Gem, Map, Footprints, CircleHelp, RotateCcw, Target } from "lucide-react";
 
-const clay = new THREE.MeshStandardMaterial({ color: "#b8794f", roughness: 0.96 });
-const darkWood = new THREE.MeshStandardMaterial({ color: "#493323", roughness: 1 });
-
 function House({ position, color = "#b66e43", scale = 1, shop = false }) {
   return (
     <group position={position} scale={scale}>
