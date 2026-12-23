@@ -170,13 +170,13 @@ function Marble({ onShot, onGoal, resetKey }) {
   const marble = useRef();
   const velocity = useRef(new THREE.Vector3());
   const dragStart = useRef(null);
-  const [rolling, setRolling] = useState(false);
+  const goalTriggered = useRef(false);
 
   useEffect(() => {
     if (!marble.current) return;
-    marble.current.position.set(0, .19, -2.5);
+    marble.current.position.set(0, .19, 2.5);
     velocity.current.set(0, 0, 0);
-    setRolling(false);
+    goalTriggered.current = false;
   }, [resetKey]);
 
   useFrame((_, delta) => {
@@ -189,16 +189,15 @@ function Marble({ onShot, onGoal, resetKey }) {
       velocity.current.multiplyScalar(Math.pow(.986, dt * 60));
       marble.current.rotation.x += velocity.current.z * dt * 1.7;
       marble.current.rotation.z -= velocity.current.x * dt * 1.7;
-      setRolling((value) => value ? value : true);
     } else {
       velocity.current.set(0, 0, 0);
-      setRolling(false);
     }
 
     const dx = p.x;
-    const dz = p.z + 5;
+    const dz = p.z;
     const distance = Math.sqrt(dx * dx + dz * dz);
-    if (distance < .39 && velocity.current.length() < 3.8) {
+    if (!goalTriggered.current && distance < .39 && velocity.current.length() < 3.8) {
+      goalTriggered.current = true;
       velocity.current.set(0, 0, 0);
       onGoal();
       return;
@@ -215,7 +214,7 @@ function Marble({ onShot, onGoal, resetKey }) {
   });
 
   return (
-    <mesh ref={marble} position={[0, .19, -2.5]} castShadow
+    <mesh ref={marble} position={[0, .19, 2.5]} castShadow
       onPointerDown={(event) => {
         event.stopPropagation();
         if (velocity.current.length() > .08) return;
