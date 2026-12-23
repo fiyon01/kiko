@@ -37,7 +37,7 @@ function CharacterBody({ age, gender, outfit, hairStyle, hairColor, playing, mov
   const dress = gender === "woman" && outfit === "festival";
   return <group>
     {/* legs and village-ready shoes */}
-    {[-1, 1].map((side) => <group key={side} position={[side * .2, .79, 0]}>
+    {[-1, 1].map((side) => <group key={side} ref={legRefs[side === -1 ? 0 : 1]} position={[side * .2, .79, 0]}>
       <mesh position={[0, -.28, 0]} scale={[.15, .43, .17]} castShadow><capsuleGeometry args={[1, .55, 5, 10]} /><meshStandardMaterial color={p.bottom} roughness={.9} /></mesh>
       <mesh position={[0, -.7, .075]} scale={[1, .55, 1.2]} castShadow><boxGeometry args={[.3, .18, .43]} /><meshStandardMaterial color={p.shoe} roughness={.78} /></mesh>
       <mesh position={[0, -.58, .005]}><torusGeometry args={[.14, .018, 6, 14]} /><meshStandardMaterial color={p.trim} /></mesh>
@@ -47,7 +47,7 @@ function CharacterBody({ age, gender, outfit, hairStyle, hairColor, playing, mov
       <capsuleGeometry args={[1, .48, 6, 12]} /><meshStandardMaterial color={p.top} roughness={.86} />
     </mesh>
     <mesh position={[0, 1.05, .01]} scale={[.43 * torsoScale, .11, .27]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color={p.trim} roughness={.8} /></mesh>
-    {[-1, 1].map((side) => <group key={side} position={[side * .43, 1.58, 0]}>
+    {[-1, 1].map((side) => <group key={side} ref={armRefs[side === -1 ? 0 : 1]} position={[side * .43, 1.58, 0]}>
       <mesh position={[side * .02, -.25, 0]} rotation={[0, 0, side * -.12]} scale={[.14, .42, .15]} castShadow><capsuleGeometry args={[1, .45, 5, 9]} /><meshStandardMaterial color={p.top} roughness={.88} /></mesh>
       <mesh position={[side * .04, -.52, .015]} scale={[.12, .13, .13]}><sphereGeometry args={[1, 12, 10]} /><meshStandardMaterial color={p.skin} roughness={.85} /></mesh>
       <mesh position={[side * .02, -.03, .015]}><torusGeometry args={[.13, .025, 6, 14]} /><meshStandardMaterial color={p.trim} metalness={.25} roughness={.5} /></mesh>
@@ -140,7 +140,7 @@ export default function KikoCharacter({ position = [0, 0, 0], player = false, ge
 
   return <group ref={root} position={position} scale={scale}>
     <group ref={body}>
-      <group ref={leftArm} position={[-.43, 1.58, 0]}><group position={[.43, -1.58, 0]}><CharacterBody age={age} gender={gender} outfit={outfit} hairStyle={hairStyle} hairColor={hairColor} /></group></group>
+      <group ref={leftArm} position={[-.43, 1.58, 0]}><group position={[.43, -1.58, 0]}><CharacterBody age={age} gender={gender} outfit={outfit} hairStyle={hairStyle} hairColor={hairColor} armRefs={[leftArm, rightArm]} legRefs={[leftLeg, rightLeg]} /></group></group>
       <group ref={rightArm} />
       <group ref={leftLeg} />
       <group ref={rightLeg} />
