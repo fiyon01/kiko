@@ -118,8 +118,14 @@ export default function KikoCharacter({ position = [0, 0, 0], player = false, ge
     const t = state.clock.elapsedTime;
     const stride = running ? 10 : 7;
     const swing = moving ? Math.sin(t * stride) * (running ? .75 : .48) : Math.sin(t * 1.2) * .025;
-    if (arms[0].current) arms[0].current.rotation.x = playing.current ? -1.22 : swing;
-    if (arms[1].current) arms[1].current.rotation.x = playing.current ? -.35 : -swing;
+    if (arms[0].current) {
+      arms[0].current.rotation.x = playing.current ? -1.42 : swing;
+      arms[0].current.rotation.z = playing.current ? .16 : 0;
+    }
+    if (arms[1].current) {
+      arms[1].current.rotation.x = playing.current ? -.62 : -swing;
+      arms[1].current.rotation.z = playing.current ? -.12 : 0;
+    }
     if (legs[0].current) legs[0].current.rotation.x = playing.current ? .9 : -swing * .75;
     if (legs[1].current) legs[1].current.rotation.x = playing.current ? -.8 : swing * .75;
     if (body.current) {
