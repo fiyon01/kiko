@@ -232,7 +232,7 @@ function VillageScene({ onMove, onShot, onGoal, resetKey }) {
       <ClayPot position={[7.4, 0, 9.4]} scale={.7} color="#b8794f" />
       <House position={[-15, 0, -13]} color="#a96d49" scale={.72} />
       <KikoCharacter position={[5.5, 0, -2]} gender="woman" age="adult" style="braids" outfit="festival" />
-      <KikoCharacter position={[-5.5, 0, 5]} gender="man" age="teen" style="locs" outfit="everyday" />
+      <KikoCharacter position={[-5.5, 0, 5]} gender="man" age="teen" style="locs" outfit="everyday" />\n      <KikoCharacter position={[-12, 0, 4]} gender="woman" age="child" style="afro" outfit="everyday" />
       <MarbleGround onShot={onShot} onGoal={onGoal} resetKey={resetKey} />
       <KikoCharacter position={[0, 0, 4]} player gender="man" age="adult" style="short" outfit="everyday" onMove={onMove} />
       <ContactShadows position={[0, -.02, 0]} opacity={.28} scale={34} blur={2.5} far={12} />
