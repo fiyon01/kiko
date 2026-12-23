@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Sky, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
-import { Compass, Gem, Map, Volume2, VolumeX, Footprints, CircleHelp, RotateCcw, Target } from "lucide-react";
+import { Compass, Gem, Map, Footprints, CircleHelp, RotateCcw, Target } from "lucide-react";
 
 const clay = new THREE.MeshStandardMaterial({ color: "#b8794f", roughness: 0.96 });
 const darkWood = new THREE.MeshStandardMaterial({ color: "#493323", roughness: 1 });
@@ -20,7 +20,7 @@ function House({ position, color = "#b66e43", scale = 1, shop = false }) {
       </mesh>
       <mesh position={[0, .65, 1.405]} castShadow>
         <boxGeometry args={[.75, 1.3, .06]} />
-        <primitive object={darkWood} attach="material" />
+        <meshStandardMaterial color="#38271e" roughness={1} />
       </mesh>
       <mesh position={[-.95, 1.25, 1.43]}>
         <boxGeometry args={[.55, .55, .07]} />
@@ -304,7 +304,6 @@ function VillageScene({ onMove, onShot, onGoal, resetKey }) {
 
 export default function App() {
   const [moving, setMoving] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [shots, setShots] = useState(0);
   const [wins, setWins] = useState(0);
   const [resetKey, setResetKey] = useState(0);
@@ -357,10 +356,7 @@ export default function App() {
         </div>
 
         <div className="pointer-events-auto flex flex-col items-end gap-3">
-          <div className="flex gap-2">
-            <button onClick={() => { setResetKey((value) => value + 1); setMessage("Marble reset. Pull back and release to shoot."); }} className="kiko-panel grid h-11 w-11 place-items-center rounded-xl text-[#e9ddc4] transition hover:bg-white/10" aria-label="Reset marble"><RotateCcw size={17} /></button>
-            <button onClick={() => setMuted(!muted)} className="kiko-panel grid h-11 w-11 place-items-center rounded-xl text-[#e9ddc4] transition hover:bg-white/10" aria-label={muted ? "Unmute" : "Mute"}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
-          </div>
+          <button onClick={() => { setResetKey((value) => value + 1); setMessage("Marble reset. Pull back and release to shoot."); }} className="kiko-panel grid h-11 w-11 place-items-center rounded-xl text-[#e9ddc4] transition hover:bg-white/10" aria-label="Reset marble"><RotateCcw size={17} /></button>
           <div className="kiko-panel rounded-2xl p-3 text-right">
             <div className="mb-2 flex items-center justify-end gap-2 text-[9px] font-bold uppercase tracking-[.18em] text-[#cdb782]"><Map size={13} /> Controls</div>
             <div className="flex items-center gap-3 text-[10px] text-[#d8d0bf]"><span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 font-bold tracking-widest">W A S D</span><span>Move</span></div>
